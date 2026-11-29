@@ -21,6 +21,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        shipper: resolve(__dirname, 'shipper.html'),
         admin: resolve(__dirname, 'admin.html')
       }
     }

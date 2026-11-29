@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Ship Hy Chay - Tài Xế</title>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-shipper-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-shipper-192.png">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ship Hy Chay">
+  <meta name="theme-color" content="#0f172a">
+
+  <link id="shipperManifestLink" rel="manifest" href="/manifest-shipper.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100vw; overflow-x: hidden; background: #0f172a; font-family: 'Inter', sans-serif; color: #0f172a; }
+    a { text-decoration: none; color: inherit; }
+
+    .shipper-mode-overlay {
+      min-height: 100vh;
+      width: 100%;
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+      color: #fff;
+    }
+    .shipper-card {
+      background: #1e293b;
+      padding: 20px 15px;
+      border-radius: 20px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+      border: 1px solid #334155;
+    }
+    .shipper-card h2 { color: #ffd800; font-family: 'Montserrat', sans-serif; font-size: 1.5rem; margin-bottom: 10px; }
+    .shipper-card p { color: #94a3b8; font-size: 0.95rem; margin-bottom: 20px; }
+    .shipper-input {
+      width: 100%;
+      padding: 15px;
+      margin-bottom: 14px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1.05rem;
+      text-align: center;
+      font-weight: bold;
+    }
+    .shipper-input:focus { outline: none; border-color: #ffd800; }
+    .shipper-btn {
+      width: 100%;
+      background: #ffd800;
+      color: #0f172a;
+      border: none;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1.08rem;
+      cursor: pointer;
+      transition: 0.2s;
+      min-height: 48px;
+    }
+    .shipper-btn:hover { background: #eab308; }
+    .shipper-btn:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+    .shipper-countdown { font-size: 2.5rem; font-weight: 900; color: #ef4444; margin: 12px 0; font-family: monospace; }
+
+    .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #475569; transition: .3s; border-radius: 24px; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+    input:checked + .slider { background-color: #22c55e; }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    /* MODULE 28 & 32: GIAO DIEN BUONG LAI GRABDRIVER / HY CHAY DRIVER PRO V2 */
+    #shipperOrderBox {
+      max-width: 100%;
+      width: 100%;
+      min-height: 100vh;
+      border-radius: 0;
+      background: #f8fafc;
+      color: #0f172a;
+      border: none;
+      padding: 0 0 calc(28px + env(safe-area-inset-bottom, 0px)) 0;
+      box-shadow: none;
+    }
+    #shipperLoginBox {
+      max-width: 420px;
+      margin: auto;
+      border-radius: 20px;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 28px 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    #shipperLoginBox h2 { color: #00b14f; }
+    #shipperLoginBox p { color: #475569; }
+    #shipperLoginBox .shipper-input { background: #f8fafc; color: #0f172a; border: 2px solid #cbd5e1; }
+
+    .grab-driver-topbar {
+      background: linear-gradient(135deg, #00b14f, #059669);
+      color: #ffffff;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 177, 79, 0.25);
+      gap: 8px;
+    }
+    .driver-kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 12px 4px; background: #0f172a; }
+    .driver-kpi-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 10px 6px; text-align: center; color: #fff; }
+    .driver-kpi-box span { display: block; font-size: 0.68rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+    .driver-kpi-box b { display: block; font-size: 1.02rem; font-weight: 900; margin-top: 2px; }
+
+    .driver-radar-cockpit {
+      background: linear-gradient(160deg, #0f172a, #1e293b);
+      margin: 12px;
+      border-radius: 20px;
+      padding: 28px 18px;
+      text-align: center;
+      color: #ffffff;
+      border: 2px solid #00b14f;
+      box-shadow: 0 12px 30px rgba(0, 177, 79, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+    .radar-pulse-circle {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(0, 177, 79, 0.2);
+      border: 3px solid #00b14f;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.6rem;
+      position: relative;
+      animation: driverRadarPulse 1.8s infinite ease-out;
+    }
+    @keyframes driverRadarPulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 177, 79, 0.7); }
+      70% { box-shadow: 0 0 0 28px rgba(0, 177, 79, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 177, 79, 0); }
+    }
+
+    .driver-step-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 12px 4px; }
+    .driver-step-pill { padding: 7px 4px; border-radius: 8px; font-size: 0.72rem; font-weight: 800; background: #e2e8f0; color: #64748b; text-align: center; }
+    .driver-step-pill.active { background: #00b14f; color: #ffffff; box-shadow: 0 3px 10px rgba(0, 177, 79, 0.3); }
+
+    .grab-route-card { background: #ffffff; margin: 12px; border-radius: 16px; padding: 16px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06); border: 1px solid #e2e8f0; text-align: left; }
+    .grab-timeline-item { display: flex; gap: 12px; align-items: flex-start; position: relative; }
+    .grab-dot-pickup { width: 24px; height: 24px; border-radius: 50%; background: #00b14f; color: #fff; font-weight: 900; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .grab-dot-dropoff { width: 24px; height: 24px; border-radius: 50%; background: #ee4d2d; color: #fff; font-weight: 900; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .driver-items-bag-box { background: #f8fafc; border: 1.5px dashed #0284c7; border-radius: 12px; padding: 10px 12px; margin-top: 10px; text-align: left; font-size: 0.85rem; color: #0f172a; }
+    .grab-cash-banner { background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 2px solid #ee4d2d; border-radius: 14px; padding: 12px 14px; margin: 0 12px 12px; text-align: left; }
+  </style>
+</head>
+<body>
+  <div id="shipperModeOverlay" class="shipper-mode-overlay">
+    <div class="shipper-card" id="shipperLoginBox">
+      <h2>🛵 ĐỘI SHIP HY CHAY</h2>
+      <p>App Tài Xế Độc Lập — Nhập thông tin để quán và khách hàng liên hệ giao món.</p>
+      <input type="text" id="shipperNameInput" class="shipper-input" placeholder="Tên của bạn (VD: Chú Tư)...">
+      <input type="tel" id="shipperPhoneInput" class="shipper-input" placeholder="Số điện thoại của bạn...">
+      <button type="button" class="shipper-btn" onclick="shipperLogin()">TIẾP TỤC VÀO CA TRỰC</button>
+    </div>
+
+    <div class="shipper-card" id="shipperOrderBox" style="display:none;">
+      <div class="grab-driver-topbar">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <div style="width:42px; height:42px; border-radius:50%; background:#ffffff; color:#00b14f; font-weight:900; font-size:1.3rem; display:flex; align-items:center; justify-content:center; border:2px solid #ffd800; flex-shrink:0;">🛵</div>
+          <div style="text-align:left; min-width:0;">
+            <div style="font-weight:900; font-size:0.95rem; letter-spacing:0.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="shpDriverHeaderName">HY CHAY DRIVER PRO</div>
+            <div id="shipperStatusText" style="font-size:0.75rem; color:#fde047; font-weight:800;">🟢 ĐANG TRỰC ĐƠN 24/7</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+          <span style="font-size:0.72rem; font-weight:800; background:rgba(0,0,0,0.25); padding:4px 8px; border-radius:12px;">Nút Trực</span>
+          <label class="switch">
+            <input type="checkbox" id="shipperOnlineToggle" checked onchange="handleShipperToggleWithGuard(this)">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="driver-kpi-strip">
+        <div class="driver-kpi-box">
+          <span>📦 Đơn Hôm Nay</span>
+          <b id="drvKpiOrdersToday" style="color:#38bdf8;">0 đơn</b>
+        </div>
+        <div class="driver-kpi-box">
+          <span>💚 Thu Nhập Ship</span>
+          <b id="drvKpiShipEarned" style="color:#4ade80;">0đ</b>
+        </div>
+        <div class="driver-kpi-box">
+          <span>💰 Nộp Về Quán</span>
+          <b id="drvKpiNetCashOwed" style="color:#fde047;">0đ</b>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; padding:8px 12px 10px; background:#0f172a;">
+        <button type="button" id="btnShipperSoundArm" onclick="armShipperBackgroundAlarm(false)" style="padding:10px 8px; background:#16a34a; color:#fff; border:1.5px solid #86efac; border-radius:10px; font-weight:800; font-size:0.76rem; cursor:pointer; min-height:44px;">
+          🔊 Bật Còi &amp; Rung Ngầm
+        </button>
+        <button type="button" onclick="openSmartInstallPrompt('shipper')" style="padding:10px 8px; background:#1e293b; color:#ffd800; border:1.5px solid #ffd800; border-radius:10px; font-weight:800; font-size:0.76rem; cursor:pointer; min-height:44px;">
+          📲 Cài App Riêng
+        </button>
+        <button type="button" onclick="shipperLogout()" title="Đổi tài xế" style="padding:10px 10px; background:#334155; color:#e2e8f0; border:1px solid #475569; border-radius:10px; font-weight:800; font-size:0.76rem; cursor:pointer; min-height:44px;">
+          🚪 Đổi SĐT
+        </button>
+      </div>
+
+      <!-- CHẾ ĐỘ A: RADAR QUÉT ĐƠN -->
+      <div id="driverRadarStandbyView" class="driver-radar-cockpit">
+        <div class="radar-pulse-circle">📡</div>
+        <div style="display:inline-block; background:#00b14f; color:#ffffff; padding:4px 14px; border-radius:20px; font-weight:900; font-size:0.76rem; margin-bottom:10px; letter-spacing:0.5px;">
+          APP SHIPPER ĐỘC LẬP ĐANG QUÉT ĐƠN
+        </div>
+        <h3 style="color:#ffd800; font-size:1.2rem; font-weight:900; margin-bottom:6px;">ĐANG QUÉT ĐƠN GIAO HÀNG MỚI...</h3>
+        <p style="color:#cbd5e1; font-size:0.86rem; line-height:1.5; max-width:340px; margin:0 auto 16px;">
+          Màn hình đã được giữ sáng theo phiên trực. Ngay khi quán Hy Chay bắn đơn, App sẽ <b>hiện đơn &amp; hú còi liên hoàn</b>!
+        </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+          <a href="tel:0903242400" style="background:#1e293b; color:#38bdf8; border:1px solid #334155; padding:12px 10px; border-radius:10px; font-weight:800; font-size:0.82rem; display:flex; align-items:center; justify-content:center; min-height:44px;">
+            📞 Gọi Quán Hy Chay
+          </a>
+          <button type="button" onclick="playStreetPiercingSiren()" style="background:#1e293b; color:#fde047; border:1px solid #334155; padding:12px 10px; border-radius:10px; font-weight:800; font-size:0.82rem; cursor:pointer; min-height:44px;">
+            🔔 Test Thử Còi Hú
+          </button>
+        </div>
+      </div>
+
+      <!-- CHẾ ĐỘ B: ĐƠN HÀNG ĐANG XỬ LÝ -->
+      <div id="driverActiveOrderCockpit" style="display:none;">
+        <div class="driver-step-bar">
+          <div id="drvStep1" class="driver-step-pill active">1. Nhận &amp; Tới Quán</div>
+          <div id="drvStep2" class="driver-step-pill">2. Đang Đi Giao</div>
+          <div id="drvStep3" class="driver-step-pill">3. Chụp Ảnh Xong</div>
+        </div>
+
+        <div class="grab-route-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed #cbd5e1; padding-bottom:8px; margin-bottom:12px;">
+            <span style="font-size:0.8rem; color:#64748b; font-weight:800;">MÃ CHUYẾN GIAO:</span>
+            <b id="shpOrderId" style="color:#0f172a; font-size:1.05rem; background:#fef3c7; padding:3px 10px; border-radius:8px; border:1.5px solid #f59e0b;">--</b>
+          </div>
+
+          <div class="grab-timeline-item" style="margin-bottom:14px;">
+            <div class="grab-dot-pickup">A</div>
+            <div style="flex:1;">
+              <div style="font-size:0.72rem; font-weight:800; color:#00b14f; text-transform:uppercase;">Điểm lấy món (Nhà hàng Hy Chay)</div>
+              <div style="font-weight:800; font-size:0.92rem; color:#0f172a;">280 Trần Hưng Đạo, P. Phan Thiết, Lâm Đồng</div>
+            </div>
+          </div>
+
+          <div class="grab-timeline-item">
+            <div class="grab-dot-dropoff">B</div>
+            <div style="flex:1;">
+              <div style="font-size:0.72rem; font-weight:800; color:#ee4d2d; text-transform:uppercase;">Điểm giao khách hàng</div>
+              <div style="font-weight:800; font-size:0.98rem; color:#0f172a; margin-bottom:2px;" id="shpCustomerInfo">--</div>
+              <div style="font-weight:700; font-size:0.9rem; color:#0284c7; background:#f0f9ff; padding:8px 10px; border-radius:8px; border:1px solid #bae6fd; margin-top:4px;" id="shpAddress">--</div>
+            </div>
+          </div>
+
+          <div class="driver-items-bag-box">
+            <div style="font-weight:900; color:#0369a1; font-size:0.78rem; margin-bottom:4px;">🥡 CHI TIẾT MÓN TRONG ĐƠN (BÁC TÀI KIỂM ĐỦ KHI LẤY HÀNG):</div>
+            <div id="shpOrderItemsBagList" style="font-weight:700; line-height:1.45;">Đang tải danh sách món...</div>
+          </div>
+        </div>
+
+        <div class="grab-cash-banner">
+          <div style="font-size:0.75rem; font-weight:800; color:#9a3412; text-transform:uppercase; margin-bottom:4px;">💰 THÔNG TIN THU TIỀN &amp; PHÍ SHIP BÁC TÀI NHẬN:</div>
+          <div id="shpFee" style="color:#0f172a; font-weight:800; font-size:1rem; line-height:1.45;">--</div>
+        </div>
+
+        <div id="shpStatusMsg" style="margin:0 12px 8px; padding:10px; border-radius:10px; background:#0f172a; color:#fde047; font-weight:800;">Đang kiểm tra lượt...</div>
+        <div class="shipper-countdown" id="shpCountdown">00</div>
+
+        <div style="padding:0 12px;">
+          <button type="button" id="btnAcceptOrder" class="shipper-btn" onclick="acceptOrderByShipper()" disabled>ĐANG XỬ LÝ LƯỢT...</button>
+        </div>
+
+        <div id="shipperActionButtons" style="display:none; flex-direction:column; gap:10px; margin:12px;">
+          <a id="btnShipperCallCustomer" href="tel:" style="display:flex; align-items:center; justify-content:center; gap:8px; background:#f59e0b; color:#0f172a; border:2px solid #fde047; padding:14px; border-radius:12px; font-weight:900; font-size:1.05rem; cursor:pointer; box-shadow:0 4px 12px rgba(245,158,11,0.3);">
+            📞 GỌI ĐIỆN CHO KHÁCH HÀNG
+          </a>
+          <button type="button" id="btnShipperPickedUp" onclick="shipperActionPickedUp()" style="background:#00b14f; color:#fff; border:none; padding:15px; border-radius:12px; font-weight:900; font-size:1.02rem; cursor:pointer; box-shadow:0 4px 15px rgba(0,177,79,0.3);">
+            ✅ ĐÃ TỚI QUÁN &amp; NHẬN MÓN THÀNH CÔNG
+          </button>
+          <button type="button" id="btnShipperNavigate" onclick="shipperActionNavigate()" style="background:#0284c7; color:#fff; border:none; padding:14px; border-radius:12px; font-weight:900; font-size:1rem; cursor:pointer;">
+            🗺️ MỞ BẢN ĐỒ GOOGLE MAPS DẪN ĐƯỜNG
+          </button>
+          <button type="button" id="btnShipperIssue" onclick="shipperActionIssue()" style="background:#ef4444; color:#fff; border:none; padding:12px; border-radius:12px; font-weight:800; font-size:0.9rem; cursor:pointer;">
+            ⚠️ BÁO SỰ CỐ / HƯ XE (CHUYỂN TÀI XẾ KHÁC)
+          </button>
+
+          <div id="shipperProofSection" style="display:none; background:#0f172a; border:2px solid #00b14f; border-radius:14px; padding:14px; margin-top:4px; text-align:center;">
+            <p style="color:#38bdf8; font-size:0.85rem; font-weight:700; margin-bottom:8px;">📍 Đã tới điểm giao? Bấm gọi khách ra nhận món &amp; chụp ảnh xác nhận:</p>
+            <a id="btnShipperArrivedCall" href="tel:" style="display:block; width:100%; background:#16a34a; color:#fff; padding:12px; border-radius:10px; font-weight:900; font-size:0.98rem; margin-bottom:10px; border:1px solid #86efac;">
+              📲 BẤM GỌI KHÁCH: "TÀI XẾ ĐÃ ĐẾN NƠI"
+            </a>
+            <label style="display:block; width:100%; background:#0284c7; color:#fff; padding:13px; border-radius:10px; font-weight:900; font-size:0.98rem; cursor:pointer; margin-bottom:10px;">
+              📷 BẤM CHỤP HÌNH XÁC NHẬN GIAO HÀNG
+              <input type="file" id="shipperProofInput" accept="image/*" capture="environment" style="display:none;" onchange="handleShipperProofCapture(this)">
+            </label>
+            <div id="shipperProofPreviewBox" style="display:none; margin-bottom:12px;">
+              <img id="shipperProofPreviewImg" src="" alt="Ảnh giao hàng" style="max-height:150px; border-radius:8px; border:2px solid #22c55e; margin:0 auto;" loading="lazy" decoding="async">
+              <p style="color:#22c55e; font-size:0.8rem; font-weight:700; margin-top:6px;">✅ Đã lưu hình xác nhận! Nút hoàn tất đã mở khóa.</p>
+            </div>
+            <div id="btnCompleteLockedNotice" style="background:#334155; color:#94a3b8; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem;">
+              🔒 Chưa chụp hình xác nhận (Chụp hình xong mới hiện nút Hoàn tất đơn)
+            </div>
+            <button type="button" id="btnShipperCompleteOrder" onclick="shipperActionCompleteDelivery()" style="display:none; width:100%; background:#00b14f; color:#fff; border:2px solid #ffd800; padding:16px; border-radius:12px; font-weight:900; font-size:1.08rem; cursor:pointer; box-shadow:0 4px 15px rgba(0,177,79,0.4);">
+              🚀 XÁC NHẬN GIAO ĐƠN THÀNH CÔNG
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, get, update, set, query, limitToLast, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB7CH4HUqEozclN38P_iGtSFzDB_w7sOUk",
+      authDomain: "hy-chay.firebaseapp.com",
+      projectId: "hy-chay",
+      storageBucket: "hy-chay.firebasestorage.app",
+      messagingSenderId: "215026977682",
+      appId: "1:215026977682:web:52b136c7f09a62cc488f4b"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app, "https://hy-chay-default-rtdb.asia-southeast1.firebasedatabase.app");
+
+    // Namespace lưu trữ riêng cho App Tài Xế (không đụng App Khách hc_cus_* và App POS hc_pos_*)
+    const SHP_KEYS = Object.freeze({
+      phone: 'hc_shp_phone',
+      name: 'hc_shp_name'
+    });
+    function shpStorageGet(nsKey, legacyKeys = []) {
+      const v = localStorage.getItem(nsKey);
+      if (v !== null && v !== '') return v;
+      for (const lk of legacyKeys) {
+        const lv = localStorage.getItem(lk);
+        if (lv !== null && lv !== '') {
+          try { localStorage.setItem(nsKey, lv); } catch (_) {}
+          return lv;
+        }
+      }
+      return '';
+    }
+    function shpStorageSet(nsKey, value) {
+      try { localStorage.setItem(nsKey, value); } catch (_) {}
+    }
+
+    window.BAL_ORDER_GUARD = (() => {
+      const DEFAULT_LIMIT = 50;
+      const MAX_LIMIT = 100;
+      function clampQueryLimit(rawLimit) {
+        if (rawLimit === undefined || rawLimit === null || rawLimit === "") return DEFAULT_LIMIT;
+        const parsed = Number.parseInt(String(rawLimit), 10);
+        if (!Number.isFinite(parsed) || parsed <= 0 || parsed > MAX_LIMIT) return MAX_LIMIT;
+        return parsed;
+      }
+      return { DEFAULT_LIMIT, MAX_LIMIT, clampQueryLimit };
+    })();
+
+    window.BAL_POS_HARNESS = (() => {
+      function computeHash(payload) {
+        const str = typeof payload === 'string' ? payload : JSON.stringify(payload || {});
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16).padStart(8, '0');
+      }
+      function guardDriverAcceptOrder(currentOrder, shipperPhone, expectedHash) {
+        const actualHash = computeHash({
+          id: currentOrder?.id,
+          status: currentOrder?.status,
+          shipper: currentOrder?.hyChayShipperPhone || currentOrder?.shipperPhone || ''
+        });
+        if (
+          (currentOrder?.status !== 'PENDING' && currentOrder?.status !== 'Đang chờ tài xế' && (currentOrder?.hyChayShipperPhone || currentOrder?.shipperPhone)) ||
+          (currentOrder?.shipperPhone && currentOrder.shipperPhone !== shipperPhone)
+        ) {
+          return {
+            allowed: false,
+            reason: `Đơn hàng đã được tài xế (${currentOrder.hyChayShipperPhone || currentOrder.shipperPhone}) nhận trước đó!`
+          };
+        }
+        if (expectedHash && expectedHash !== actualHash) {
+          return {
+            allowed: false,
+            reason: `Phát hiện xung đột trạng thái đơn (${expectedHash} != ${actualHash}).`
+          };
+        }
+        const updatedOrder = {
+          ...currentOrder,
+          status: 'ACCEPTED',
+          hyChayShipperPhone: shipperPhone,
+          shipperPhone: shipperPhone,
+          acceptedAt: new Date().toISOString()
+        };
+        updatedOrder.stateHash = computeHash({
+          id: updatedOrder.id,
+          status: updatedOrder.status,
+          shipper: updatedOrder.hyChayShipperPhone || updatedOrder.shipperPhone
+        });
+        return { allowed: true, updatedOrder };
+      }
+      return { computeHash, guardDriverAcceptOrder };
+    })();
+
+    const STORE_LAT = 10.9328;
+    const STORE_LON = 108.1025;
+    const STORE_ADDRESS_TEXT = "280 Trần Hưng Đạo, Phường Phan Thiết, Lâm Đồng";
+    const urlParams = new URLSearchParams(window.location.search);
+    const shipperOrderIdParam = urlParams.get('shipper') || urlParams.get('orderId');
+
+    function normalizePhone(rawPhone) {
+      return (rawPhone || '').trim().replace(/\s+/g, '').replace(/^\+84/, '0').replace(/[^0-9]/g, '');
+    }
+
+    function calcRoadDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      const straightKm = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.max(0.5, Math.round(straightKm * 1.25 * 10) / 10);
+    }
+
+    function getLoggedShipperPhone() {
+      return normalizePhone(shpStorageGet(SHP_KEYS.phone, ['hyChayShipperPhone', 'hy_chay_shipper_phone']));
+    }
+    function getLoggedShipperName() {
+      return shpStorageGet(SHP_KEYS.name, ['hyChayShipperName', 'hy_chay_shipper_name']) || 'Bác Tài Hy Chay';
+    }
+
+    let shipperInterval = null;
+    let ordersFeedUnsubscribe = null;
+    let currentOrderAddress = "";
+    let currentOrderCached = null;
+    let shipperDeliveryProofBase64 = null;
+    let activeShipperOrderId = (shipperOrderIdParam && shipperOrderIdParam !== 'hub' && shipperOrderIdParam !== '1') ? shipperOrderIdParam : null;
+    let deferredShipperPrompt = null;
+
+    let shpAudioCtx = null;
+    let shpWakeLock = null;
+    let shpAlarmLoopTimer = null;
+    let shpIsRingingNow = false;
+    let forcedSirenLoopTimer = null;
+    let forcedAudioUnlocked = false;
+    let currentForcedSirenOrderId = null;
+    let allOrdersForShipperWatch = {};
+    const shpTtsPlayer = new Audio();
+    shpTtsPlayer.referrerPolicy = "no-referrer";
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredShipperPrompt = e;
+    });
+
+    // Chỉ bật MediaSession khi đang phát chuông đơn mới; nhả ngay khi rảnh để không đá âm thanh POS/Khách
+    function setShipperMediaSessionActive(active, orderLabel = '') {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        if (active) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: orderLabel ? `Đơn mới ${orderLabel} - Ship Hy Chay` : 'Đơn Mới Hy Chay - Bấm Nhận Ngay',
+            artist: 'Đội Ship Hy Chay',
+            album: '280 Trần Hưng Đạo, P. Phan Thiết',
+            artwork: [{ src: window.location.origin + '/icons/icon-shipper-192.png', sizes: '192x192', type: 'image/png' }]
+          });
+          navigator.mediaSession.playbackState = 'playing';
+        } else {
+          navigator.mediaSession.playbackState = 'none';
+          navigator.mediaSession.metadata = null;
+        }
+      } catch (_) {}
+    }
+
+    window.playStreetPiercingSiren = function() {
+      try {
+        if (!shpAudioCtx) shpAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (shpAudioCtx.state === 'suspended') shpAudioCtx.resume();
+        const now = shpAudioCtx.currentTime;
+        const sirenPattern = [
+          { freq: 1400, start: 0.0, dur: 0.18 },
+          { freq: 2200, start: 0.19, dur: 0.18 },
+          { freq: 1400, start: 0.38, dur: 0.18 },
+          { freq: 2200, start: 0.57, dur: 0.22 },
+          { freq: 1800, start: 0.82, dur: 0.30 }
+        ];
+        sirenPattern.forEach(n => {
+          const osc = shpAudioCtx.createOscillator();
+          const gain = shpAudioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          gain.gain.setValueAtTime(1.0, now + n.start);
+          gain.gain.exponentialRampToValueAtTime(0.05, now + n.start + n.dur);
+          osc.connect(gain);
+          gain.connect(shpAudioCtx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur);
+        });
+      } catch (_) {}
+    };
+
+    function speakShipperOrderAlert(text) {
+      window.playStreetPiercingSiren();
+      if ('vibrate' in navigator) {
+        try { navigator.vibrate([700, 200, 700, 200, 900]); } catch (_) {}
+      }
+      setTimeout(() => {
+        if (!shpIsRingingNow) return;
+        const ttsUrl = `/api/tts?text=${encodeURIComponent(text)}`;
+        shpTtsPlayer.src = ttsUrl;
+        shpTtsPlayer.volume = 1.0;
+        shpTtsPlayer.play().catch(() => {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'vi-VN'; u.volume = 1.0; u.rate = 1.0;
+            window.speechSynthesis.speak(u);
+          }
+        });
+      }, 950);
+    }
+
+    function startContinuousShipperAlarm(order) {
+      if (shpIsRingingNow) return;
+      shpIsRingingNow = true;
+      const feeText = (order.shippingFee || 0).toLocaleString();
+      const shortAddr = (order.address || 'Phan Thiết').split(',')[0];
+      const voiceMsg = `Có đơn mới Hy Chay! Giao đi ${shortAddr}, phí ship ${feeText} đồng. Bấm nhận ngay!`;
+
+      setShipperMediaSessionActive(true, order.dailySeq ? `#${order.dailySeq}` : 'Mới');
+      speakShipperOrderAlert(voiceMsg);
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('🛵 ĐƠN MỚI HY CHAY - NHẬN NGAY!', {
+            body: `Giao: ${order.address} | Ship: ${feeText}đ`,
+            icon: '/icons/icon-shipper-192.png',
+            tag: 'shipper-incoming-order',
+            renotify: true
+          });
+        } catch (_) {}
+      }
+
+      shpAlarmLoopTimer = setInterval(() => {
+        if (!shpIsRingingNow) {
+          clearInterval(shpAlarmLoopTimer);
+          shpAlarmLoopTimer = null;
+          return;
+        }
+        speakShipperOrderAlert(voiceMsg);
+      }, 4500);
+    }
+
+    function stopContinuousShipperAlarm() {
+      shpIsRingingNow = false;
+      if (shpAlarmLoopTimer) {
+        clearInterval(shpAlarmLoopTimer);
+        shpAlarmLoopTimer = null;
+      }
+      if ('vibrate' in navigator) {
+        try { navigator.vibrate(0); } catch (_) {}
+      }
+      try { shpTtsPlayer.pause(); } catch (_) {}
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      setShipperMediaSessionActive(false);
+    }
+
+    window.armShipperBackgroundAlarm = async function(silentInit = false) {
+      forcedAudioUnlocked = true;
+      try {
+        if (!shpAudioCtx) shpAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (shpAudioCtx.state === 'suspended') await shpAudioCtx.resume();
+      } catch (_) {}
+      if (!silentInit) window.playStreetPiercingSiren();
+      setShipperMediaSessionActive(false);
+
+      if ('wakeLock' in navigator) {
+        try { shpWakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+      }
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+
+      const btnArm = document.getElementById('btnShipperSoundArm');
+      if (btnArm) {
+        btnArm.style.background = '#16a34a';
+        btnArm.style.borderColor = '#86efac';
+        btnArm.innerText = '🔊 Còi & Rung Sẵn Sàng';
+      }
+    };
+
+    window.shipperLogout = function() {
+      stopForcedShipperSirenLoop();
+      if (shipperInterval) { clearInterval(shipperInterval); shipperInterval = null; }
+      if (ordersFeedUnsubscribe) { ordersFeedUnsubscribe(); ordersFeedUnsubscribe = null; }
+      try {
+        localStorage.removeItem(SHP_KEYS.phone);
+        localStorage.removeItem(SHP_KEYS.name);
+        localStorage.removeItem('hyChayShipperPhone');
+        localStorage.removeItem('hyChayShipperName');
+        localStorage.removeItem('hy_chay_shipper_phone');
+        localStorage.removeItem('hy_chay_shipper_name');
+      } catch (_) {}
+      document.getElementById('shipperOrderBox').style.display = 'none';
+      document.getElementById('shipperLoginBox').style.display = 'block';
+      document.getElementById('shipperNameInput').value = '';
+      document.getElementById('shipperPhoneInput').value = '';
+    };
+
+    window.toggleShipperOnline = function(isOnline) {
+      const phone = getLoggedShipperPhone();
+      const name = getLoggedShipperName();
+      if (!phone) return alert("Vui lòng đăng nhập trước!");
+      update(ref(db, `shippers/${phone}`), {
+        name: name,
+        phone: phone,
+        isOnline: isOnline,
+        lastSeen: new Date().toISOString()
+      }).then(() => {
+        const txt = document.getElementById('shipperStatusText');
+        if (txt) {
+          txt.innerText = isOnline ? "🟢 SẴN SÀNG NHẬN ĐƠN" : "⚪ Tạm nghỉ nhận đơn";
+          txt.style.color = isOnline ? "#fde047" : "#e2e8f0";
+        }
+      }).catch(() => {});
+    };
+
+    window.handleShipperToggleWithGuard = function(checkboxEl) {
+      const phone = getLoggedShipperPhone();
+      const name = getLoggedShipperName();
+      if (!phone) return;
+      if (!checkboxEl.checked) {
+        const reason = prompt("⚠️ CHẾ ĐỘ CƯỠNG CHẾ TRỰC ĐƠN:\nTrong ca làm việc, máy bác tài bắt buộc phải luôn bật ONLINE.\n\nNếu thực sự xin nghỉ ca, vui lòng nhập lý do:", "");
+        if (!reason || !reason.trim()) {
+          checkboxEl.checked = true;
+          update(ref(db, `shippers/${phone}`), { isOnline: true, lastSeen: new Date().toISOString() }).catch(() => {});
+          return;
+        }
+        window.toggleShipperOnline(false);
+        set(ref(db, 'voice_sync/latest'), {
+          text: `Chú ý! Tài xế ${name} vừa xin gạt tắt nhận đơn với lý do: ${reason.trim()}`,
+          timestamp: Date.now(),
+          sender: 'shipper_offline_guard'
+        }).catch(() => {});
+      } else {
+        window.toggleShipperOnline(true);
+        window.armShipperBackgroundAlarm(true);
+      }
+    };
+
+    window.shipperLogin = function() {
+      const name = (document.getElementById('shipperNameInput').value || '').trim();
+      const phone = normalizePhone(document.getElementById('shipperPhoneInput').value);
+      if (!name || !phone || phone.length < 9) {
+        return alert("Vui lòng nhập đầy đủ Tên và Số điện thoại của bạn!");
+      }
+      shpStorageSet(SHP_KEYS.name, name);
+      shpStorageSet(SHP_KEYS.phone, phone);
+
+      window.armShipperBackgroundAlarm(true);
+
+      update(ref(db, `shippers/${phone}`), { name, phone, isOnline: true, lastSeen: new Date().toISOString() }).catch(() => {});
+      document.getElementById('shipperOnlineToggle').checked = true;
+      document.getElementById('shipperStatusText').innerText = "🟢 SẴN SÀNG NHẬN ĐƠN";
+      document.getElementById('shipperStatusText').style.color = "#fde047";
+      const hdrName = document.getElementById('shpDriverHeaderName');
+      if (hdrName) hdrName.innerText = `🛵 ${name.toUpperCase()} (${phone})`;
+
+      document.getElementById('shipperLoginBox').style.display = 'none';
+      document.getElementById('shipperOrderBox').style.display = 'block';
+
+      if (ordersFeedUnsubscribe) ordersFeedUnsubscribe();
+      ordersFeedUnsubscribe = onValue(query(ref(db, 'orders'), limitToLast(window.BAL_ORDER_GUARD.clampQueryLimit(100))), (allSnap) => {
+        const allOrders = allSnap.val() || {};
+        allOrdersForShipperWatch = allOrders;
+
+        let myActiveId = null;
+        let newestDispatchedId = null;
+        let newestDispatchTime = 0;
+
+        Object.keys(allOrders).forEach(oid => {
+          const o = allOrders[oid];
+          if (!o || o.archived || o.orderType === 'dine_in') return;
+          if (normalizePhone(o.shipperPhone) === phone && (o.status === 'Tài xế đang đến quán' || o.status === 'Đang giao hàng')) {
+            myActiveId = oid;
+          }
+          if (!o.shipperPhone && (o.status === 'Chờ xác nhận' || o.status === 'Đang chế biến' || o.status === 'Sự cố Shipper') && o.dispatchResetAt) {
+            const t = new Date(o.dispatchResetAt).getTime();
+            if (t > newestDispatchTime) {
+              newestDispatchTime = t;
+              newestDispatchedId = oid;
+            }
+          }
+        });
+
+        const targetId = myActiveId || newestDispatchedId || activeShipperOrderId;
+        if (targetId && allOrders[targetId]) {
+          activeShipperOrderId = targetId;
+          renderShipperOrderScreen(targetId, allOrders[targetId], phone, name);
+        } else {
+          stopContinuousShipperAlarm();
+          if (shipperInterval) clearInterval(shipperInterval);
+          document.getElementById('shpOrderId').innerText = "ĐANG TRỰC ĐƠN...";
+          document.getElementById('shpCustomerInfo').innerText = "Chờ quán bắn đơn mới";
+          document.getElementById('shpAddress').innerText = "Hệ thống sẽ tự động hú còi khi có đơn!";
+          document.getElementById('shpFee').innerText = "--";
+          document.getElementById('shpStatusMsg').innerHTML = "<span style='color:#22c55e;'>🟢 Đang canh đơn trực tuyến...</span>";
+          document.getElementById('shpCountdown').style.display = "none";
+          document.getElementById('btnAcceptOrder').style.display = "none";
+          document.getElementById('shipperActionButtons').style.display = "none";
+        }
+        checkAnyWaitingDeliveryOrdersForSiren();
+      });
+    };
+
+    function renderShipperOrderScreen(orderId, order, phone, name) {
+      currentOrderCached = order;
+      currentOrderAddress = order.address || "Phan Thiết, Lâm Đồng";
+      const seqLabel = order.dailySeq ? `ĐƠN #${String(order.dailySeq).padStart(2, '0')} ` : '';
+      document.getElementById('shpOrderId').innerText = `${seqLabel}(#HC-${orderId.substring(orderId.length - 5).toUpperCase()})`;
+      const cleanCusPhone = (order.phone || '').replace(/[^0-9+]/g, '');
+      document.getElementById('shpCustomerInfo').innerHTML = `${order.customerName} (<a href="tel:${cleanCusPhone}" style="color:#0284c7; text-decoration:underline;">📞 ${order.phone}</a>)`;
+      const btnCallMain = document.getElementById('btnShipperCallCustomer');
+      if (btnCallMain) {
+        btnCallMain.href = `tel:${cleanCusPhone}`;
+        btnCallMain.innerHTML = `📞 GỌI KHÁCH: ${order.customerName} (${order.phone})`;
+      }
+      const btnCallArrived = document.getElementById('btnShipperArrivedCall');
+      if (btnCallArrived) {
+        btnCallArrived.href = `tel:${cleanCusPhone}`;
+        btnCallArrived.innerHTML = `📲 GỌI BÁO ĐÃ ĐẾN NƠI (${order.phone})`;
+      }
+      document.getElementById('shpAddress').innerText = order.address || '--';
+
+      const isQR = order.paymentMethod === 'VIETQR';
+      const shipFeeVal = order.shippingFee || 0;
+      const foodVal = order.subtotal || 0;
+      const totalVal = order.grandTotal || (foodVal + shipFeeVal);
+      document.getElementById('shpFee').innerHTML = isQR
+        ? `${shipFeeVal.toLocaleString()}đ <br><span style="color:#0284c7; font-size:0.85rem;">(Khách đã CK - Không thu tiền mặt khách, Quán cộng ${shipFeeVal.toLocaleString()}đ vào sổ cho bạn)</span>`
+        : `${shipFeeVal.toLocaleString()}đ <br><span style="color:#b45309; font-size:0.85rem;">(Thu mặt khách: ${totalVal.toLocaleString()}đ -> Bạn giữ luôn ${shipFeeVal.toLocaleString()}đ ship, nộp về quán ${foodVal.toLocaleString()}đ)</span>`;
+
+      const isMyOrder = (normalizePhone(order.shipperPhone) === phone);
+      const actionBox = document.getElementById('shipperActionButtons');
+      const btnPickedUp = document.getElementById('btnShipperPickedUp');
+      const btnNavigate = document.getElementById('btnShipperNavigate');
+      const btnIssue = document.getElementById('btnShipperIssue');
+      const proofSection = document.getElementById('shipperProofSection');
+
+      if (order.status === 'Tài xế đang đến quán' || order.status === 'Đang giao hàng') {
+        stopContinuousShipperAlarm();
+        if (shipperInterval) clearInterval(shipperInterval);
+        document.getElementById('shpCountdown').style.display = "none";
+
+        if (isMyOrder) {
+          document.getElementById('btnAcceptOrder').style.display = "none";
+          actionBox.style.display = "flex";
+
+          if (order.status === 'Tài xế đang đến quán') {
+            if (btnPickedUp) btnPickedUp.style.display = 'block';
+            if (btnNavigate) btnNavigate.style.display = 'block';
+            if (btnIssue) btnIssue.style.display = 'block';
+            if (proofSection) proofSection.style.display = 'none';
+            const etaStore = order.etaToStoreMins || 5;
+            const distStore = order.shipperDistToStoreKm || 1.5;
+            document.getElementById('shpStatusMsg').innerHTML = `
+              <div style="background:#1e3a8a; border:1px solid #3b82f6; padding:10px; border-radius:10px; color:#fff; line-height:1.5;">
+                🛵 <b>BẠN ĐANG TRÊN ĐƯỜNG TỚI QUÁN</b><br>
+                📍 Cách quán khoảng <b>${distStore} km</b> (Dự kiến <b>~${etaStore} phút</b> tới quán)<br>
+                <small style="color:#fde047;">👉 Khi tới quán lấy món xong, hãy bấm nút màu Xanh lá bên dưới!</small>
+              </div>`;
+          } else {
+            if (btnPickedUp) btnPickedUp.style.display = 'none';
+            if (btnIssue) btnIssue.style.display = 'none';
+            if (btnNavigate) btnNavigate.style.display = 'block';
+            if (proofSection) proofSection.style.display = 'block';
+            const etaCus = order.etaToCustomerMins || 10;
+            const distCus = order.shipperDistToCusKm || 2.0;
+            document.getElementById('shpStatusMsg').innerHTML = `
+              <div style="background:#14532d; border:1px solid #22c55e; padding:10px; border-radius:10px; color:#fff; line-height:1.5;">
+                🚀 <b>ĐÃ NHẬN MÓN TẠI QUÁN - ĐANG GIAO KHÁCH</b><br>
+                📍 Quãng đường từ quán tới khách: <b>~${distCus} km</b><br>
+                ⏳ Thời gian dự kiến tới khách: <b>~${etaCus} phút</b>
+              </div>`;
+          }
+        } else {
+          actionBox.style.display = "none";
+          document.getElementById('btnAcceptOrder').style.display = "block";
+          document.getElementById('btnAcceptOrder').disabled = true;
+          document.getElementById('btnAcceptOrder').innerText = "ĐÃ CÓ TÀI XẾ KHÁC NHẬN";
+          document.getElementById('shpStatusMsg').innerHTML = `<span style='color:#ef4444;'>⚠️ Tài xế <b>${order.shipperName || ''} (${order.shipperPhone || ''})</b> đã nhận đơn này!</span>`;
+        }
+        return;
+      }
+
+      if (order.status === 'Đã hoàn tất' || order.status === 'Đã hủy') {
+        stopContinuousShipperAlarm();
+        if (shipperInterval) clearInterval(shipperInterval);
+        document.getElementById('shpCountdown').style.display = "none";
+        document.getElementById('shpStatusMsg').innerHTML = `<span style='color:#22c55e; font-size:1.05rem;'>✅ ĐƠN HÀNG ĐÃ GIAO THÀNH CÔNG! Đang chờ đơn tiếp theo...</span>`;
+        document.getElementById('btnAcceptOrder').style.display = "none";
+        actionBox.style.display = "none";
+        return;
+      }
+
+      document.getElementById('shpCountdown').style.display = "block";
+      document.getElementById('btnAcceptOrder').style.display = "block";
+      actionBox.style.display = "none";
+
+      const baseTimestamp = order.dispatchResetAt ? new Date(order.dispatchResetAt).getTime() : new Date(order.createdAt).getTime();
+      const queue = order.dispatchQueue || [];
+      const myIndex = queue.indexOf(phone);
+      let slotStart = 0, slotEnd = 0, freeForAllTime = 0;
+
+      if (myIndex !== -1) {
+        slotStart = myIndex * 20000;
+        slotEnd = slotStart + 20000;
+        freeForAllTime = queue.length * 20000;
+      } else {
+        slotStart = 9999999;
+        freeForAllTime = (queue.length > 0 ? queue.length : 1) * 20000;
+      }
+
+      if (shipperInterval) clearInterval(shipperInterval);
+      shipperInterval = setInterval(() => {
+        const elapsed = Math.max(0, Date.now() - baseTimestamp);
+        const btn = document.getElementById('btnAcceptOrder');
+        if (btn && btn.dataset.accepting === '1') return;
+        const msg = document.getElementById('shpStatusMsg');
+        const cd = document.getElementById('shpCountdown');
+
+        if (order.status === 'Sự cố Shipper' || elapsed >= freeForAllTime) {
+          msg.innerHTML = `<span style='color:#22c55e;'>🔥 ĐƠN MỞ TỰ DO - BẤM NHẬN NGAY (${name})!</span>`;
+          cd.innerText = "NHẬN!";
+          cd.style.color = "#22c55e";
+          btn.disabled = false;
+          btn.innerText = "✅ BẤM NHẬN ĐƠN NGAY";
+          btn.style.background = "#22c55e";
+          if (document.getElementById('shipperOnlineToggle')?.checked) {
+            startContinuousShipperAlarm(order);
+          }
+        } else if (elapsed >= slotStart && elapsed < slotEnd) {
+          const timeLeft = Math.ceil((slotEnd - elapsed) / 1000);
+          msg.innerHTML = `<span style='color:#ffd800;'>🟢 ĐẾN LƯỢT CỦA BẠN (${name})! Còi đang hú - Nhận trong 20s!</span>`;
+          cd.innerText = timeLeft.toString().padStart(2, '0') + "s";
+          cd.style.color = "#22c55e";
+          btn.disabled = false;
+          btn.innerText = "✅ BẤM NHẬN ĐƠN NGAY";
+          btn.style.background = "#ffd800";
+          startContinuousShipperAlarm(order);
+        } else if (elapsed < slotStart) {
+          stopContinuousShipperAlarm();
+          const waitTime = Math.ceil((slotStart - elapsed) / 1000);
+          msg.innerHTML = "<span style='color:#94a3b8;'>⏳ Đang ưu tiên tài xế trước (20s/người)... Chờ đến lượt bạn:</span>";
+          cd.innerText = waitTime.toString().padStart(2, '0') + "s";
+          cd.style.color = "#ef4444";
+          btn.disabled = true;
+          btn.innerText = "ĐANG ĐỢI ĐẾN LƯỢT BẠN...";
+          btn.style.background = "#475569";
+        } else {
+          stopContinuousShipperAlarm();
+          const waitFree = Math.ceil((freeForAllTime - elapsed) / 1000);
+          msg.innerHTML = "<span style='color:#94a3b8;'>⏳ Đã qua 20s của bạn. Đang đổ chuông máy tài xế kế tiếp...</span>";
+          cd.innerText = waitFree.toString().padStart(2, '0') + "s";
+          cd.style.color = "#ef4444";
+          btn.disabled = true;
+          btn.innerText = "ĐÃ QUA LƯỢT - CHỜ MỞ TỰ DO";
+          btn.style.background = "#475569";
+        }
+      }, 500);
+    }
+
+    function resolveDistToStoreKm() {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) return resolve(1.5);
+        let gpsResolved = false;
+        const gpsTimer = setTimeout(() => {
+          if (!gpsResolved) { gpsResolved = true; resolve(1.5); }
+        }, 3500);
+        navigator.geolocation.getCurrentPosition((pos) => {
+          if (!gpsResolved) {
+            gpsResolved = true;
+            clearTimeout(gpsTimer);
+            resolve(calcRoadDistanceKm(pos.coords.latitude, pos.coords.longitude, STORE_LAT, STORE_LON));
+          }
+        }, () => {
+          if (!gpsResolved) { gpsResolved = true; clearTimeout(gpsTimer); resolve(1.5); }
+        }, { timeout: 3200 });
+      });
+    }
+
+    window.acceptOrderByShipper = async function() {
+      stopContinuousShipperAlarm();
+      if (!activeShipperOrderId) return;
+      const targetOrderId = activeShipperOrderId;
+      const phone = getLoggedShipperPhone();
+      const name = getLoggedShipperName();
+      if (!phone) return alert("⚠️ Vui lòng đăng nhập lại bằng SĐT tài xế!");
+      const btn = document.getElementById('btnAcceptOrder');
+      if (btn && (btn.disabled || btn.dataset.accepting === '1')) return;
+
+      if (btn) {
+        btn.dataset.accepting = '1';
+        btn.disabled = true;
+        btn.innerText = "📍 ĐANG ĐỊNH VỊ KHOẢNG CÁCH TỚI QUÁN...";
+      }
+
+      try {
+        const distToStoreKm = await resolveDistToStoreKm();
+        const etaToStoreMins = Math.max(2, Math.round(distToStoreKm * 2.5 + 1));
+        if (btn) btn.innerText = "⏳ ĐANG XÁC NHẬN NHẬN ĐƠN...";
+
+        const blockedStatuses = ['Đã hoàn tất', 'Đã hủy', 'CANCELLED', 'COMPLETED', 'Đang giao hàng', 'Tài xế đang đến quán'];
+        const orderRef = ref(db, `orders/${targetOrderId}`);
+        const result = await runTransaction(orderRef, (currentData) => {
+          if (currentData === null) return null;
+          if (currentData.shipperPhone || currentData.hyChayShipperPhone || currentData.archived || blockedStatuses.includes(currentData.status)) {
+            return;
+          }
+          if (window.BAL_POS_HARNESS && typeof window.BAL_POS_HARNESS.guardDriverAcceptOrder === 'function') {
+            const guard = window.BAL_POS_HARNESS.guardDriverAcceptOrder({ ...currentData, id: currentData.id || targetOrderId }, phone, currentData.stateHash || '');
+            if (!guard.allowed) return;
+          }
+          const stateHash = window.BAL_POS_HARNESS
+            ? window.BAL_POS_HARNESS.computeHash({
+                id: targetOrderId,
+                status: 'Tài xế đang đến quán',
+                shipper: phone
+              })
+            : '';
+          return {
+            ...currentData,
+            status: 'Tài xế đang đến quán',
+            shipperPhone: phone,
+            hyChayShipperPhone: phone,
+            shipperName: name,
+            shipperDistToStoreKm: distToStoreKm,
+            etaToStoreMins: etaToStoreMins,
+            stateHash: stateHash,
+            acceptedAt: new Date().toISOString()
+          };
+        }, { applyLocally: false });
+
+        const finalVal = result && result.snapshot ? result.snapshot.val() : null;
+        if (result && result.committed && finalVal && normalizePhone(finalVal.shipperPhone) === normalizePhone(phone)) {
+          set(ref(db, 'voice_sync/latest'), {
+            text: `Tài xế ${name} đã nhận đơn hàng, dự kiến ${etaToStoreMins} phút sẽ tới quán.`,
+            timestamp: Date.now(),
+            sender: 'shipper'
+          }).catch(() => {});
+          alert(`🎉 Nhận đơn thành công!\n📍 Khoảng cách tới quán: ~${distToStoreKm} km\n⏳ Dự kiến: ~${etaToStoreMins} phút tới quán Hy Chay.`);
+        } else {
+          alert("⚠️ Đơn hàng đã có tài xế khác nhận hoặc vừa thay đổi trạng thái!");
+        }
+      } catch (err) {
+        alert("❌ Lỗi kết nối khi nhận đơn: " + (err?.message || err));
+      } finally {
+        if (btn) {
+          btn.dataset.accepting = '0';
+          btn.disabled = false;
+          btn.innerText = "✅ BẤM NHẬN ĐƠN NGAY";
+        }
+      }
+    };
+
+    window.shipperActionPickedUp = function() {
+      if (!activeShipperOrderId) return;
+      const name = getLoggedShipperName();
+      const distToCusKm = (currentOrderCached && currentOrderCached.deliveryKm) ? currentOrderCached.deliveryKm : 2.2;
+      const etaToCustomerMins = Math.max(3, Math.round(distToCusKm * 2.5 + 2));
+      update(ref(db, `orders/${activeShipperOrderId}`), {
+        status: 'Đang giao hàng',
+        shipperDistToCusKm: distToCusKm,
+        etaToCustomerMins: etaToCustomerMins,
+        pickedUpAt: new Date().toISOString()
+      }).then(() => {
+        set(ref(db, 'voice_sync/latest'), {
+          text: `Tài xế ${name} đã nhận món tại quán và bắt đầu đi giao cho khách.`,
+          timestamp: Date.now(),
+          sender: 'shipper'
+        }).catch(() => {});
+        alert(`🚀 Đã xác nhận lấy món tại quán!\nKhi giao tới khách, hãy chụp hình xác nhận để hoàn tất đơn!`);
+      });
+    };
+
+    window.shipperActionNavigate = function() {
+      let destQuery = currentOrderAddress || "Phan Thiết, Lâm Đồng";
+      if (currentOrderCached && currentOrderCached.deliveryLat && currentOrderCached.deliveryLng) {
+        destQuery = `${currentOrderCached.deliveryLat},${currentOrderCached.deliveryLng}`;
+      } else {
+        const coordMatch = String(destQuery).match(/(\d{1,2}\.\d{3,8})\s*,\s*(\d{2,3}\.\d{3,8})/);
+        if (coordMatch) destQuery = `${coordMatch[1]},${coordMatch[2]}`;
+      }
+      const originCoords = `${STORE_LAT},${STORE_LON}`;
+      const mapUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(originCoords)}&destination=${encodeURIComponent(destQuery)}&travelmode=driving`;
+      window.open(mapUrl, '_blank');
+    };
+
+    window.handleShipperProofCapture = function(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const cv = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > 600) { h = Math.round(h * 600 / w); w = 600; }
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          shipperDeliveryProofBase64 = cv.toDataURL('image/jpeg', 0.82);
+
+          document.getElementById('shipperProofPreviewImg').src = shipperDeliveryProofBase64;
+          document.getElementById('shipperProofPreviewBox').style.display = 'block';
+          document.getElementById('btnCompleteLockedNotice').style.display = 'none';
+          const btnComplete = document.getElementById('btnShipperCompleteOrder');
+          btnComplete.style.display = 'block';
+          setTimeout(() => { btnComplete.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, 150);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.shipperActionCompleteDelivery = function() {
+      if (!activeShipperOrderId) return;
+      if (!shipperDeliveryProofBase64) {
+        return alert("⚠️ Vui lòng chụp hình xác nhận đã giao đơn cho khách trước khi bấm Hoàn tất!");
+      }
+      const name = getLoggedShipperName();
+      const btn = document.getElementById('btnShipperCompleteOrder');
+      btn.disabled = true;
+      btn.innerText = "⏳ ĐANG LƯU HÌNH & HOÀN TẤT ĐƠN...";
+
+      update(ref(db, `orders/${activeShipperOrderId}`), {
+        status: 'Đã hoàn tất',
+        deliveryProof: shipperDeliveryProofBase64,
+        deliveryCompletedAt: new Date().toISOString(),
+        completedAt: new Date().toISOString()
+      }).then(() => {
+        shipperDeliveryProofBase64 = null;
+        document.getElementById('shipperProofPreviewBox').style.display = 'none';
+        document.getElementById('btnCompleteLockedNotice').style.display = 'block';
+        btn.style.display = 'none';
+        btn.disabled = false;
+        btn.innerText = "🚀 XÁC NHẬN GIAO ĐƠN THÀNH CÔNG";
+        set(ref(db, 'voice_sync/latest'), {
+          text: `Tài xế ${name} đã giao đơn hàng thành công và gửi hình ảnh xác nhận về hệ thống.`,
+          timestamp: Date.now(),
+          sender: 'shipper_complete'
+        }).catch(() => {});
+        alert("✅ Đã xác nhận giao đơn thành công! Hệ thống tự động chuyển về chế độ chờ đơn tiếp theo.");
+      }).catch(err => {
+        btn.disabled = false;
+        btn.innerText = "🚀 XÁC NHẬN GIAO ĐƠN THÀNH CÔNG";
+        alert("❌ Lỗi kết nối khi lưu đơn: " + err.message);
+      });
+    };
+
+    window.shipperActionIssue = function() {
+      if (!activeShipperOrderId) return;
+      const name = getLoggedShipperName();
+      const phone = getLoggedShipperPhone();
+      const reason = prompt("⚠️ Nhập lý do sự cố (VD: Xe hư, bể bánh, kẹt việc đột xuất...) để báo về quán:", "Xe hư dọc đường");
+      if (reason === null) return;
+
+      update(ref(db, `orders/${activeShipperOrderId}`), {
+        status: 'Sự cố Shipper',
+        shipperIssueNote: `Tài xế ${name} (${phone}) báo sự cố: ${reason || 'Xe hư'}`,
+        shipperPhone: null,
+        hyChayShipperPhone: null,
+        shipperName: null,
+        stateHash: null,
+        etaToStoreMins: null,
+        etaToCustomerMins: null,
+        dispatchResetAt: new Date().toISOString()
+      }).then(() => {
+        set(ref(db, 'voice_sync/latest'), {
+          text: `Cảnh báo khẩn cấp! Tài xế ${name} vừa báo sự cố ${reason || 'xe hư'} không thể giao đơn hàng. Quán vui lòng gửi lại đường link cho tài xế khác!`,
+          timestamp: Date.now(),
+          sender: 'shipper_issue'
+        }).catch(() => {});
+        alert("⚠️ Đã gửi thông báo sự cố bằng giọng nói về quán Hy Chay để quán điều phối Shipper khác!");
+      });
+    };
+
+    function updateDriverProCockpitAndKPIs() {
+      const phone = getLoggedShipperPhone();
+      if (!phone) return;
+
+      const todayVN = new Date(Date.now() + 7 * 3600 * 1000).toISOString().split('T')[0];
+      let todayOrdersCnt = 0;
+      let todayShipEarned = 0;
+      let netCashOwedToStore = 0;
+
+      Object.keys(allOrdersForShipperWatch).forEach(oid => {
+        const o = allOrdersForShipperWatch[oid];
+        if (!o || normalizePhone(o.shipperPhone) !== phone) return;
+        const oDate = o.createdAt ? new Date(new Date(o.createdAt).getTime() + 7 * 3600 * 1000).toISOString().split('T')[0] : '';
+        if (oDate === todayVN && (o.status === 'Đã hoàn tất' || o.status === 'Đang giao hàng')) {
+          todayOrdersCnt++;
+          todayShipEarned += (Number(o.shippingFee) || 0);
+        }
+        if (!o.shipperSettled && (o.status === 'Đã hoàn tất' || o.status === 'Đang giao hàng')) {
+          if (o.paymentMethod === 'VIETQR') {
+            netCashOwedToStore -= (Number(o.shippingFee) || 0);
+          } else {
+            netCashOwedToStore += (Number(o.subtotal) || 0);
+          }
+        }
+      });
+
+      const elOrd = document.getElementById('drvKpiOrdersToday');
+      const elEarn = document.getElementById('drvKpiShipEarned');
+      const elOwed = document.getElementById('drvKpiNetCashOwed');
+      if (elOrd) elOrd.innerText = `${todayOrdersCnt} đơn`;
+      if (elEarn) elEarn.innerText = `+${todayShipEarned.toLocaleString()}đ`;
+      if (elOwed) {
+        if (netCashOwedToStore >= 0) {
+          elOwed.style.color = '#fde047';
+          elOwed.innerText = `${netCashOwedToStore.toLocaleString()}đ`;
+        } else {
+          elOwed.style.color = '#38bdf8';
+          elOwed.innerText = `Quán trả ${Math.abs(netCashOwedToStore).toLocaleString()}đ`;
+        }
+      }
+
+      const radarView = document.getElementById('driverRadarStandbyView');
+      const activeCockpit = document.getElementById('driverActiveOrderCockpit');
+      const curOrder = activeShipperOrderId ? allOrdersForShipperWatch[activeShipperOrderId] : null;
+      const isOrderValidActive = curOrder && !curOrder.archived && curOrder.status !== 'Đã hoàn tất' && curOrder.status !== 'Đã hủy';
+
+      if (isOrderValidActive) {
+        if (radarView) radarView.style.display = 'none';
+        if (activeCockpit) activeCockpit.style.display = 'block';
+
+        const bagEl = document.getElementById('shpOrderItemsBagList');
+        if (bagEl && curOrder.items) {
+          const itemLines = Object.values(curOrder.items).map(it => `• <b>${it.qty}x ${it.name}</b>`);
+          bagEl.innerHTML = itemLines.join('<br>') || '1x Phần ăn Hy Chay';
+        }
+
+        const s1 = document.getElementById('drvStep1');
+        const s2 = document.getElementById('drvStep2');
+        const s3 = document.getElementById('drvStep3');
+        if (s1 && s2 && s3) {
+          s1.className = 'driver-step-pill';
+          s2.className = 'driver-step-pill';
+          s3.className = 'driver-step-pill';
+          if (curOrder.status === 'Đang giao hàng') {
+            s2.classList.add('active');
+          } else {
+            s1.classList.add('active');
+          }
+        }
+      } else {
+        if (radarView) radarView.style.display = 'block';
+        if (activeCockpit) activeCockpit.style.display = 'none';
+      }
+    }
+
+    function injectForcedShipperSirenModals() {
+      if (document.getElementById('forcedShipperDutyShield')) return;
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `
+        <div id="forcedShipperDutyShield" style="display:none; position:fixed; inset:0; z-index:999998; background:rgba(15,23,42,0.96); color:#fff; flex-direction:column; justify-content:center; align-items:center; padding:24px; text-align:center;">
+          <div style="width:92px; height:92px; border-radius:50%; background:#00b14f; display:flex; align-items:center; justify-content:center; font-size:2.8rem; margin-bottom:18px; box-shadow:0 0 30px rgba(0,177,79,0.7); border:3px solid #ffd800;">🛵</div>
+          <h2 style="color:#ffd800; font-size:1.45rem; font-weight:900; margin-bottom:10px;">KÍCH HOẠT CA TRỰC DRIVER PRO</h2>
+          <p style="color:#e2e8f0; font-size:0.95rem; max-width:380px; margin-bottom:24px; line-height:1.5;">
+            Chạm nút bên dưới <b>1 lần duy nhất</b> để mở khóa âm thanh còi báo và giữ sáng màn hình khi có đơn mới!
+          </p>
+          <button type="button" onclick="activateForcedShipperStandbyMode()" style="width:100%; max-width:360px; padding:18px; background:linear-gradient(135deg,#00b14f,#059669); color:#fff; border:3px solid #ffd800; border-radius:16px; font-weight:900; font-size:1.12rem; cursor:pointer; box-shadow:0 10px 25px rgba(0,177,79,0.5);">
+            🔊 BẮT ĐẦU CA TRỰC &amp; MỞ CÒI BÁO
+          </button>
+        </div>
+
+        <div id="forcedIncomingOrderCallModal" style="display:none; position:fixed; inset:0; z-index:999999; background:linear-gradient(160deg,#7f1d1d,#dc2626,#ea580c); color:#ffffff; flex-direction:column; justify-content:space-between; padding:24px 18px; text-align:center;">
+          <div>
+            <div style="display:inline-block; background:#ffd800; color:#0f172a; padding:6px 16px; border-radius:30px; font-weight:900; font-size:0.9rem; margin-bottom:12px;">
+              🚨 ĐƠN GIAO HÀNG MỚI HY CHAY!
+            </div>
+            <h1 id="forcedCallOrderSeq" style="font-size:2.3rem; font-weight:900; color:#ffffff; margin:4px 0;">ĐƠN #01</h1>
+            <p style="font-size:0.88rem; color:#fef08a; font-weight:700;">Còi đang hú — Bấm Nhận Đơn ngay!</p>
+          </div>
+
+          <div style="background:#ffffff; color:#0f172a; border-radius:20px; padding:18px; text-align:left; box-shadow:0 15px 35px rgba(0,0,0,0.35);">
+            <div style="font-size:0.78rem; font-weight:800; color:#00b14f; text-transform:uppercase;">📍 Giao đến khách hàng:</div>
+            <div id="forcedCallCusName" style="font-size:1.15rem; font-weight:900; margin:3px 0;">--</div>
+            <div id="forcedCallAddress" style="font-size:0.95rem; font-weight:700; color:#0284c7; background:#f0f9ff; padding:10px; border-radius:10px; border:1px solid #bae6fd; margin:8px 0;">--</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #cbd5e1; padding-top:10px; margin-top:8px;">
+              <div>
+                <span style="font-size:0.75rem; color:#64748b; font-weight:700;">TỔNG THU KHÁCH:</span><br>
+                <b id="forcedCallTotal" style="font-size:1.25rem; color:#dc2626;">0đ</b>
+              </div>
+              <div style="text-align:right;">
+                <span style="font-size:0.75rem; color:#64748b; font-weight:700;">TIỀN SHIP BÁC TÀI NHẬN:</span><br>
+                <b id="forcedCallShipFee" style="font-size:1.25rem; color:#15803d;">0đ</b>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button type="button" onclick="acceptForcedIncomingOrderNow()" style="width:100%; padding:18px; background:#00b14f; color:#ffffff; border:3px solid #ffd800; border-radius:16px; font-weight:900; font-size:1.22rem; cursor:pointer; box-shadow:0 10px 25px rgba(0,0,0,0.35);">
+              ✅ NHẬN ĐƠN NÀY NGAY (TẮT CÒI)
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(wrap);
+    }
+
+    function stopForcedShipperSirenLoop() {
+      if (forcedSirenLoopTimer) { clearInterval(forcedSirenLoopTimer); forcedSirenLoopTimer = null; }
+      stopContinuousShipperAlarm();
+      const modal = document.getElementById('forcedIncomingOrderCallModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function startForcedShipperSirenLoop(orderId, orderObj) {
+      const toggleEl = document.getElementById('shipperOnlineToggle');
+      if (toggleEl && !toggleEl.checked) return;
+
+      currentForcedSirenOrderId = orderId;
+      activeShipperOrderId = orderId;
+      injectForcedShipperSirenModals();
+
+      const seqBadge = orderObj.dailySeq ? `#${String(orderObj.dailySeq).padStart(2, '0')}` : `#HC-${orderId.substring(orderId.length - 4).toUpperCase()}`;
+      document.getElementById('forcedCallOrderSeq').innerText = `ĐƠN MỚI ${seqBadge}`;
+      document.getElementById('forcedCallCusName').innerText = `${orderObj.customerName || 'Khách hàng'} (${orderObj.phone || ''})`;
+      document.getElementById('forcedCallAddress').innerText = orderObj.address || 'Phan Thiết, Lâm Đồng';
+      document.getElementById('forcedCallTotal').innerText = ((orderObj.grandTotal || 0)).toLocaleString() + 'đ';
+      document.getElementById('forcedCallShipFee').innerText = ((orderObj.shippingFee || 0)).toLocaleString() + 'đ';
+
+      const modal = document.getElementById('forcedIncomingOrderCallModal');
+      if (modal) modal.style.display = 'flex';
+
+      window.playStreetPiercingSiren();
+      startContinuousShipperAlarm(orderObj);
+      if (forcedSirenLoopTimer) clearInterval(forcedSirenLoopTimer);
+      forcedSirenLoopTimer = setInterval(() => {
+        const tg = document.getElementById('shipperOnlineToggle');
+        if (tg && !tg.checked) { stopForcedShipperSirenLoop(); return; }
+        window.playStreetPiercingSiren();
+      }, 3500);
+    }
+
+    window.activateForcedShipperStandbyMode = function() {
+      forcedAudioUnlocked = true;
+      window.armShipperBackgroundAlarm(false);
+      const shield = document.getElementById('forcedShipperDutyShield');
+      if (shield) shield.style.display = 'none';
+      const phone = getLoggedShipperPhone();
+      const name = getLoggedShipperName();
+      if (phone) {
+        update(ref(db, `shippers/${phone}`), { name, phone, isOnline: true, lastSeen: new Date().toISOString() }).catch(() => {});
+      }
+      checkAnyWaitingDeliveryOrdersForSiren();
+    };
+
+    window.acceptForcedIncomingOrderNow = function() {
+      const oid = currentForcedSirenOrderId;
+      stopForcedShipperSirenLoop();
+      if (!oid) return;
+      activeShipperOrderId = oid;
+      window.acceptOrderByShipper();
+    };
+
+    function checkAnyWaitingDeliveryOrdersForSiren() {
+      const shpPhone = getLoggedShipperPhone();
+      const toggleEl = document.getElementById('shipperOnlineToggle');
+      updateDriverProCockpitAndKPIs();
+
+      if (!shpPhone || (toggleEl && !toggleEl.checked)) {
+        stopForcedShipperSirenLoop();
+        return;
+      }
+
+      const myBusyOrder = Object.keys(allOrdersForShipperWatch).find(id => {
+        const o = allOrdersForShipperWatch[id];
+        return o && !o.archived && normalizePhone(o.shipperPhone) === shpPhone && (o.status === 'Tài xế đang đến quán' || o.status === 'Đang giao hàng');
+      });
+      if (myBusyOrder) {
+        stopForcedShipperSirenLoop();
+        activeShipperOrderId = myBusyOrder;
+        updateDriverProCockpitAndKPIs();
+        return;
+      }
+
+      const waitingOrderId = Object.keys(allOrdersForShipperWatch).find(id => {
+        const o = allOrdersForShipperWatch[id];
+        if (!o || o.archived || o.orderType === 'dine_in') return false;
+        if (o.status === 'Đã hoàn tất' || o.status === 'Đã hủy' || o.status === 'Đang giao hàng' || o.status === 'Tài xế đang đến quán') return false;
+        return !o.shipperPhone;
+      });
+
+      if (waitingOrderId) {
+        startForcedShipperSirenLoop(waitingOrderId, allOrdersForShipperWatch[waitingOrderId]);
+      } else {
+        stopForcedShipperSirenLoop();
+      }
+    }
+
+    // Heartbeat Online 25 giây + Lắng nghe lệnh cưỡng chế Online / Ping thử còi từ Admin
+    setInterval(() => {
+      const phone = getLoggedShipperPhone();
+      const name = getLoggedShipperName();
+      const toggleEl = document.getElementById('shipperOnlineToggle');
+      if (!phone) return;
+      const hdrName = document.getElementById('shpDriverHeaderName');
+      if (hdrName) hdrName.innerText = `🛵 ${name.toUpperCase()} (${phone})`;
+
+      if (toggleEl && toggleEl.checked) {
+        update(ref(db, `shippers/${phone}`), {
+          name, phone, isOnline: true, lastSeen: new Date().toISOString()
+        }).catch(() => {});
+      }
+    }, 25000);
+
+    onValue(ref(db, 'shippers'), (snap) => {
+      const allShp = snap.val() || {};
+      const phone = getLoggedShipperPhone();
+      if (phone && allShp[phone] && allShp[phone].isOnline === true) {
+        const toggleEl = document.getElementById('shipperOnlineToggle');
+        if (toggleEl && !toggleEl.checked) {
+          toggleEl.checked = true;
+          const txt = document.getElementById('shipperStatusText');
+          if (txt) {
+            txt.innerText = "🟢 SẴN SÀNG NHẬN ĐƠN";
+            txt.style.color = "#fde047";
+          }
+        }
+      }
+    });
+
+    onValue(ref(db, 'shipper_siren_broadcast/ping_test'), (snap) => {
+      const d = snap.val();
+      if (d && d.timestamp && (Date.now() - d.timestamp < 15000)) {
+        window.playStreetPiercingSiren();
+        if ('vibrate' in navigator) { try { navigator.vibrate([500, 200, 500]); } catch (_) {} }
+      }
+    });
+
+    onValue(ref(db, 'shipper_siren_broadcast/latest'), (snap) => {
+      const data = snap.val();
+      if (!data || !data.orderId) return;
+      if (Date.now() - (data.timestamp || 0) < 45000) {
+        const ord = allOrdersForShipperWatch[data.orderId] || data;
+        if (!ord.shipperPhone && getLoggedShipperPhone()) {
+          startForcedShipperSirenLoop(data.orderId, ord);
+        }
+      }
+    });
+
+    // Hệ thống cài đặt độc lập 3 App (iOS .mobileconfig + Android PWA + Windows)
+    function generateRoleIconBase64(mode) {
+      const cv = document.createElement('canvas');
+      cv.width = 192; cv.height = 192;
+      const ctx = cv.getContext('2d');
+      if (mode === 'admin') {
+        ctx.fillStyle = '#ffd800'; ctx.fillRect(0, 0, 192, 192);
+        ctx.strokeStyle = '#1e5e3a'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, 182, 182);
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(16, 20, 160, 52);
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 34px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('POS', 96, 48);
+        ctx.fillStyle = '#dc2626'; ctx.font = '900 26px Arial'; ctx.fillText('QUẢN LÝ', 96, 115);
+        ctx.fillStyle = '#1e5e3a'; ctx.font = '800 18px Arial'; ctx.fillText('HY CHAY', 96, 152);
+      } else if (mode === 'shipper') {
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 192, 192);
+        ctx.strokeStyle = '#ffd800'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, 182, 182);
+        ctx.fillStyle = '#0284c7'; ctx.fillRect(16, 20, 160, 52);
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 28px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('SHIPPER', 96, 48);
+        ctx.fillStyle = '#ffd800'; ctx.font = '900 24px Arial'; ctx.fillText('SHIP HY CHAY', 96, 115);
+        ctx.fillStyle = '#38bdf8'; ctx.font = '800 18px Arial'; ctx.fillText('TÀI XẾ', 96, 152);
+      } else {
+        ctx.fillStyle = '#1e5e3a'; ctx.fillRect(0, 0, 192, 192);
+        ctx.strokeStyle = '#ffd800'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, 182, 182);
+        ctx.fillStyle = '#ffd800'; ctx.fillRect(16, 20, 160, 52);
+        ctx.fillStyle = '#1e5e3a'; ctx.font = '900 26px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('ĐẶT MÓN', 96, 48);
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 28px Arial'; ctx.fillText('HY CHAY', 96, 115);
+        ctx.fillStyle = '#86efac'; ctx.font = '800 17px Arial'; ctx.fillText('ẨM THỰC CHAY', 96, 152);
+      }
+      return cv.toDataURL('image/png').split(',')[1] || '';
+    }
+
+    function getRoleConfigForIOS(mode) {
+      const originUrl = window.location.origin;
+      const configs = {
+        customer: {
+          title: 'Hy Chay',
+          url: originUrl + '/index.html',
+          clipId: 'vn.baoanhlam.hychay.webclip.customer',
+          clipUuid: '11111111-AAAA-4111-8111-111111111101',
+          profId: 'vn.baoanhlam.hychay.profile.customer',
+          profUuid: '11111111-BBBB-4111-8111-111111111102',
+          fileName: '1_App_Khach_HyChay.mobileconfig',
+          iconB64: generateRoleIconBase64('customer')
+        },
+        shipper: {
+          title: 'Ship Hy Chay',
+          url: originUrl + '/shipper.html',
+          clipId: 'vn.baoanhlam.hychay.webclip.shipper',
+          clipUuid: '22222222-AAAA-4222-8222-222222222201',
+          profId: 'vn.baoanhlam.hychay.profile.shipper',
+          profUuid: '22222222-BBBB-4222-8222-222222222202',
+          fileName: '2_App_Shipper_HyChay.mobileconfig',
+          iconB64: generateRoleIconBase64('shipper')
+        },
+        admin: {
+          title: 'POS Hy Chay',
+          url: originUrl + '/admin.html',
+          clipId: 'vn.baoanhlam.hychay.webclip.admin',
+          clipUuid: '33333333-AAAA-4333-8333-333333333301',
+          profId: 'vn.baoanhlam.hychay.profile.admin',
+          profUuid: '33333333-BBBB-4333-8333-333333333302',
+          fileName: '3_App_POS_QuanLy_HyChay.mobileconfig',
+          iconB64: generateRoleIconBase64('admin')
+        }
+      };
+      return configs[mode] || configs.shipper;
+    }
+
+    function buildSingleWebClipXml(cfg) {
+      return `    <dict>
+      <key>FullScreen</key><true/>
+      <key>IgnoreManifestScope</key><true/>
+      <key>IsRemovable</key><true/>
+      <key>Icon</key><data>${cfg.iconB64}</data>
+      <key>Label</key><string>${cfg.title}</string>
+      <key>PayloadDescription</key><string>Ứng dụng ${cfg.title} Full Màn Hình</string>
+      <key>PayloadDisplayName</key><string>${cfg.title}</string>
+      <key>PayloadIdentifier</key><string>${cfg.clipId}</string>
+      <key>PayloadType</key><string>com.apple.webClip.managed</string>
+      <key>PayloadUUID</key><string>${cfg.clipUuid}</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>Precomposed</key><true/>
+      <key>URL</key><string>${cfg.url}</string>
+    </dict>`;
+    }
+
+    window.downloadIOSProfile = function(mode = 'shipper') {
+      let clipsXml = '';
+      let profDisplayName = '';
+      let profIdentifier = '';
+      let profUuid = '';
+      let downloadFileName = '';
+
+      if (mode === 'all3') {
+        const c1 = getRoleConfigForIOS('customer');
+        const c2 = getRoleConfigForIOS('shipper');
+        const c3 = getRoleConfigForIOS('admin');
+        clipsXml = [buildSingleWebClipXml(c1), buildSingleWebClipXml(c2), buildSingleWebClipXml(c3)].join('\n');
+        profDisplayName = 'Combo 3 App Hy Chay (Khách + Shipper + POS)';
+        profIdentifier = 'vn.baoanhlam.hychay.profile.all3combo';
+        profUuid = '99999999-CCCC-4999-8999-999999999909';
+        downloadFileName = 'Combo_3_App_HyChay_iOS.mobileconfig';
+      } else {
+        const cfg = getRoleConfigForIOS(mode);
+        clipsXml = buildSingleWebClipXml(cfg);
+        profDisplayName = `Bộ Cài Đặt ${cfg.title} (Độc Lập)`;
+        profIdentifier = cfg.profId;
+        profUuid = cfg.profUuid;
+        downloadFileName = cfg.fileName;
+      }
+
+      const mobileConfigXml = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+${clipsXml}
+  </array>
+  <key>PayloadDisplayName</key><string>${profDisplayName}</string>
+  <key>PayloadIdentifier</key><string>${profIdentifier}</string>
+  <key>PayloadRemovalDisallowed</key><false/>
+  <key>PayloadType</key><string>Configuration</string>
+  <key>PayloadUUID</key><string>${profUuid}</string>
+  <key>PayloadVersion</key><integer>1</integer>
+</dict>
+</plist>`;
+
+      const blob = new Blob([mobileConfigXml], { type: 'application/x-apple-aspen-config' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = downloadFileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    };
+
+    window.triggerShipperAndroidInstall = async function() {
+      if (deferredShipperPrompt) {
+        deferredShipperPrompt.prompt();
+        await deferredShipperPrompt.userChoice;
+        deferredShipperPrompt = null;
+      } else {
+        alert("📲 CÀI APP SHIP HY CHAY CHO ANDROID:\n\n1. Bấm menu 3 chấm (⋮) trên Chrome.\n2. Chọn 'Cài đặt ứng dụng' hoặc 'Thêm vào màn hình chính'.\n\n✅ App có mã định danh (/hychay-shipper-v4) và scope riêng (/shipper.html) nên nằm hoàn toàn độc lập!");
+      }
+    };
+
+    window.closeSmartInstallOverlay = function() {
+      const smartEl = document.getElementById('smartQrInstallOverlay');
+      if (smartEl) smartEl.style.display = 'none';
+    };
+
+    window.openSmartInstallPrompt = function() {
+      let bannerEl = document.getElementById('smartQrInstallOverlay');
+      if (!bannerEl) {
+        bannerEl = document.createElement('div');
+        bannerEl.id = 'smartQrInstallOverlay';
+        bannerEl.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,0.82); backdrop-filter:blur(4px); z-index:100000; display:flex; justify-content:center; align-items:center; padding:16px;';
+        bannerEl.onclick = function(ev) { if (ev.target === bannerEl) window.closeSmartInstallOverlay(); };
+        document.body.appendChild(bannerEl);
+      }
+      bannerEl.innerHTML = `
+        <div style="background:#ffffff; color:#0f172a; border-radius:20px; max-width:420px; width:100%; padding:22px 18px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.4); position:relative;">
+          <span onclick="closeSmartInstallOverlay()" style="position:absolute; top:10px; right:14px; font-size:1.6rem; font-weight:bold; color:#64748b; cursor:pointer;">&times;</span>
+          <h3 style="color:#0f172a; font-size:1.12rem; margin-bottom:6px;">🛵 Cài Đặt App Ship Hy Chay (Độc Lập)</h3>
+          <p style="font-size:0.82rem; color:#475569; margin-bottom:14px;">Đường dẫn riêng <code>/shipper.html</code> + UUID/Scope tách biệt — không đè App Khách và App POS:</p>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+            <button type="button" onclick="triggerShipperAndroidInstall()" style="width:100%; padding:14px; background:#16a34a; color:#fff; border:none; border-radius:12px; font-weight:900; font-size:0.92rem; cursor:pointer;">
+              🤖 1. CÀI APP ANDROID (CHROME PWA)
+            </button>
+            <button type="button" onclick="downloadIOSProfile('shipper')" style="width:100%; padding:14px; background:#0f172a; color:#ffd800; border:none; border-radius:12px; font-weight:900; font-size:0.9rem; cursor:pointer;">
+              🍎 2. TẢI HỒ SƠ IPHONE (.mobileconfig)
+            </button>
+            <button type="button" onclick="downloadIOSProfile('all3')" style="width:100%; padding:13px; background:#d97706; color:#fff; border:none; border-radius:12px; font-weight:900; font-size:0.88rem; cursor:pointer;">
+              👑 3. CÀI COMBO CẢ 3 APP IPHONE (KHÁCH + SHIPPER + POS)
+            </button>
+          </div>
+          <button type="button" onclick="closeSmartInstallOverlay()" style="width:100%; padding:11px; background:#f1f5f9; color:#475569; border:none; border-radius:10px; font-weight:800; font-size:0.88rem; cursor:pointer;">
+            ✖ Đóng
+          </button>
+        </div>`;
+      bannerEl.style.display = 'flex';
+    };
+
+    // Khởi tạo phiên Shipper nếu đã từng đăng nhập trước đó
+    window.addEventListener('DOMContentLoaded', () => {
+      injectForcedShipperSirenModals();
+      const savedPhone = getLoggedShipperPhone();
+      const savedName = shpStorageGet(SHP_KEYS.name, ['hyChayShipperName', 'hy_chay_shipper_name']);
+      if (savedPhone && savedName) {
+        document.getElementById('shipperPhoneInput').value = savedPhone;
+        document.getElementById('shipperNameInput').value = savedName;
+        setTimeout(() => window.shipperLogin(), 200);
+      }
+    });
+
+    const unlockShipperAudioOnce = () => {
+      if (getLoggedShipperPhone()) {
+        window.armShipperBackgroundAlarm(true);
+      }
+    };
+    document.addEventListener('click', unlockShipperAudioOnce, { once: true });
+    document.addEventListener('touchstart', unlockShipperAudioOnce, { once: true });
+  </script>
+</body>
+</html>
