@@ -45,7 +45,7 @@
     :root { --primary: #1e5e3a; --primary-light: #2b7a4d; --accent: #ffd800; --text-dark: #1f2937; --text-muted: #64748b; --bg-light: #faf9f5; --card-bg: #ffffff; --border: #e2e8f0; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    body { font-family: 'Inter', sans-serif; color: var(--text-dark); background-color: var(--bg-light); line-height: 1.6; padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+    body { font-family: 'Inter', sans-serif; color: var(--text-dark); background-color: var(--bg-light); line-height: 1.6; padding-bottom: 0; margin-bottom: 0; }
     h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--primary); }
     a { text-decoration: none; color: inherit; }
     img { max-width: 100%; height: auto; display: block; }
@@ -383,17 +383,109 @@
   box-shadow: 0 4px 12px rgba(30, 94, 58, 0.25) !important;
 }
 
-/* FOOTER PHÁP NHÂN CHUẨN BẢO ANH LÂM */
+/* FOOTER PHÁP NHÂN CHUẨN BẢO ANH LÂM — GOOGLE STITCH 3-COLUMN GRID */
 .company-legal-footer {
-  background: #123d25;
-  color: #e2f0e8;
-  border-top: 3px solid var(--hychay-accent);
-  padding: 40px 20px 100px;
-  text-align: center;
-  font-size: 0.92rem;
-  line-height: 1.65;
+  background: #0D3B1E;
+  color: #E5EFE8;
+  border-top: 3px solid #FFE600;
+  margin-top: 48px;
+  margin-bottom: 0;
+  padding: 0;
+  text-align: left;
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
-.company-legal-footer b { color: var(--hychay-accent); }
+.footer-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 20px 32px;
+}
+.footer-legal-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+.footer-legal-col {
+  min-width: 0;
+}
+.footer-legal-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 0.98rem;
+  letter-spacing: 0.025em;
+  color: #FFE600;
+  margin-bottom: 14px;
+  line-height: 1.35;
+}
+.footer-legal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.footer-legal-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #E5EFE8;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.footer-legal-row strong {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+.footer-legal-icon {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  color: #FFE600;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  margin-top: 3px;
+}
+.footer-legal-link {
+  color: #FFE600;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 230, 0, 0.35);
+  transition: opacity 0.18s ease, border-color 0.18s ease;
+}
+.footer-legal-link:hover {
+  opacity: 0.9;
+  border-bottom-color: #FFE600;
+}
+.footer-legal-bottom {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: center;
+  font-size: 0.82rem;
+  color: #C7DDD0;
+  line-height: 1.5;
+}
+@media (max-width: 768px) {
+  .footer-shell {
+    padding: 36px 20px calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  .footer-legal-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .footer-legal-bottom {
+    padding-right: 68px;
+    text-align: left;
+  }
+  .floating-contact {
+    right: 14px;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+  }
+}
 
 </style>
   <!-- SCHEMA.ORG VEGETARIAN RESTAURANT -->
@@ -965,27 +1057,66 @@
     </div>
 
     <div class="floating-contact">
-      <a href="https://zalo.me/0903242400" target="_blank" class="float-btn float-zalo" title="Chat Zalo">Zalo</a>
-      <a href="tel:0903242400" class="float-btn float-call" title="Gọi Hotline" style="background:#16a34a;">📞</a>
+      <a href="https://zalo.me/0903242400" target="_blank" rel="noopener noreferrer" class="float-btn float-zalo" title="Chat Zalo" aria-label="Chat Zalo Hy Chay">Zalo</a>
+      <a href="tel:0903242400" class="float-btn float-call" title="Gọi Hotline 0903.242.400" aria-label="Gọi Hotline Hy Chay" style="background:#16a34a;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </a>
     </div>
 
     <!-- FOOTER PHÁP NHÂN CHÍNH THỨC CÔNG TY BẢO ANH LÂM (MST: 3401289271) -->
     <footer class="company-legal-footer">
-      <div style="max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;text-align:left;">
-        <div style="flex:1;min-width:280px;">
-          <h4 style="color:var(--hychay-accent);font-size:1.15rem;margin-bottom:8px;">🪷 HY CHAY — ẨM THỰC CHAY THANH TỊNH</h4>
-          <p>🏢 <b>Đơn vị chủ quản:</b> CÔNG TY TNHH TMDV VÀ SẢN XUẤT BẢO ANH LÂM - MST: <b>3401289271</b> - Địa chỉ: 280 Trần Hưng Đạo, P. Phan Thiết, T. Lâm Đồng</p>
+      <div class="footer-shell">
+        <div class="footer-legal-grid">
+          <div class="footer-legal-col">
+            <h4 class="footer-legal-title">HY CHAY — ẨM THỰC CHAY THANH TỊNH</h4>
+            <div class="footer-legal-list">
+              <div class="footer-legal-row">
+                <svg class="footer-legal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+                <span>Đơn vị chủ quản: <strong>CÔNG TY TNHH TMDV VÀ SẢN XUẤT BẢO ANH LÂM</strong></span>
+              </div>
+              <div class="footer-legal-row">
+                <svg class="footer-legal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Mã số thuế: <strong style="font-variant-numeric:tabular-nums;">3401289271</strong></span>
+              </div>
+              <div class="footer-legal-row">
+                <svg class="footer-legal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Địa chỉ: <strong>280 Trần Hưng Đạo, P. Phan Thiết, T. Lâm Đồng</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-legal-col">
+            <h4 class="footer-legal-title">GIỜ PHỤC VỤ</h4>
+            <div class="footer-legal-list">
+              <div class="footer-legal-row">
+                <svg class="footer-legal-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Ca Sáng &amp; Trưa: <strong style="font-variant-numeric:tabular-nums;">06:30 – 13:00</strong> (Điểm tâm &amp; Cơm trưa)</span>
+              </div>
+              <div class="footer-legal-row">
+                <svg class="footer-legal-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Ca Chiều &amp; Tối: <strong style="font-variant-numeric:tabular-nums;">16:00 – 20:15</strong> (Lẩu chay &amp; Món gia đình)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-legal-col">
+            <h4 class="footer-legal-title">ĐẶT MÓN &amp; LIÊN HỆ</h4>
+            <div class="footer-legal-list">
+              <div class="footer-legal-row">
+                <svg class="footer-legal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span>Hotline / Zalo: <a href="tel:0903242400" class="footer-legal-link">0903.242.400</a></span>
+              </div>
+              <div class="footer-legal-row">
+                <svg class="footer-legal-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                <span>Fanpage: <a href="https://www.facebook.com/people/HY-CHAY/61582410750653/" target="_blank" rel="noopener noreferrer" class="footer-legal-link">Hy Chay Official</a></span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div style="flex:1;min-width:240px;">
-          <h4 style="color:var(--hychay-accent);font-size:1rem;margin-bottom:8px;">⏰ GIỜ PHỤC VỤ &amp; ĐẶT MÓN</h4>
-          <p>• Ca Sáng &amp; Trưa: <b>06:30 – 13:00</b> (Điểm tâm &amp; Cơm trưa)</p>
-          <p>• Ca Chiều &amp; Tối: <b>16:00 – 20:15</b> (Lẩu chay &amp; Món gia đình)</p>
-          <p>📞 <b>Hotline / Zalo:</b> <a href="tel:0903242400" style="color:var(--hychay-accent);font-weight:bold;">0903.242.400</a></p>
-          <p>📘 <b>Fanpage:</b> <a href="https://www.facebook.com/people/HY-CHAY/61582410750653/" target="_blank" style="color:var(--hychay-accent);text-decoration:underline;font-weight:bold;">Hy Chay Official</a></p>
+
+        <div class="footer-legal-bottom">
+          © 2026 Công ty TNHH TMDV và Sản xuất Bảo Anh Lâm • 100% Nguyên liệu thuần thực vật
         </div>
-      </div>
-      <div style="margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.15);font-size:0.8rem;color:#a7f3d0;">
-        © 2026 Công ty TNHH TMDV và Sản xuất Bảo Anh Lâm. All rights reserved. Cam kết 100% nguyên liệu thuần thực vật.
       </div>
     </footer>
   </div> <!-- Hết customerAppWrapper -->
